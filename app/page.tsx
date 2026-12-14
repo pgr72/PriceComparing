@@ -48,6 +48,7 @@ async function getNewsItems() {
   // Group by good+store, entries already sorted newest first
   const byGoodStore: Record<string, PriceEntry[]> = {};
   for (const p of typedPrices) {
+    if (!p.good?.name || !p.store?.name) continue;
     const key = `${p.good.name}__${p.store.name}`;
     if (!byGoodStore[key]) byGoodStore[key] = [];
     byGoodStore[key].push(p);
@@ -104,6 +105,7 @@ async function getBestPrices() {
   // Group by good, keep latest price per store
   const grouped: Record<string, { good: PriceEntry['good']; latestByStore: Map<string, PriceEntry> }> = {};
   for (const p of prices as unknown as PriceEntry[]) {
+    if (!p.good?.name || !p.store?.name) continue;
     const name = p.good.name;
     if (!grouped[name]) grouped[name] = { good: p.good, latestByStore: new Map() };
     const existing = grouped[name].latestByStore.get(p.store.name);
@@ -117,8 +119,9 @@ async function getBestPrices() {
     .map(([name, { good, latestByStore }]) => {
       const entries = Array.from(latestByStore.values());
       if (entries.length < 2) return null;
-      const best = entries.reduce((min, p) => (p.price < min.price ? p : min));
-      const worst = entries.reduce((max, p) => (p.price > max.price ? p : max));
+      const sorted = [...entries].sort((a, b) => a.price - b.price);
+      const best = sorted[0];
+      const worst = sorted[sorted.length - 1];
       const spreadPercent = ((worst.price - best.price) / worst.price) * 100;
       return { name, good, best, storeCount: entries.length, spreadPercent };
     })

@@ -151,9 +151,9 @@ export default function PriceListSearch({ groupedPrices, initialQuery = '' }: Pr
           }
           const visiblePrices = Array.from(latestByStore.values()).sort((a, b) => a.price - b.price);
 
-          const lowestPrice = visiblePrices.reduce((min, p) =>
-            p.price < min.price ? p : min
-          );
+          if (visiblePrices.length === 0) return null;
+
+          const lowestPrice = visiblePrices[0];
 
           return (
             <Card key={goodName}>
